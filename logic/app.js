@@ -110,6 +110,7 @@ let oppZOverride = false;
 let myZOverride = false;
 let oppMaxOverride = false;
 let myMaxOverride = false;
+let critOverride = false;
 let weatherOverride = undefined; // undefined = Auto, "" = None, or weather name
 let terrainOverride = undefined; // undefined = Auto, "" = None, or terrain name
 let myStatOverrides = emptyStatOverrides();
@@ -125,12 +126,16 @@ const resetOppPreview = () => {
   oppTeraOverride = false;
   oppZOverride = false;
   oppMaxOverride = false;
+  critOverride = false;
+  critOverride = false;
   weatherOverride = undefined;
   terrainOverride = undefined;
   lastClearedNotice = "";
 };
 let showRolls = false;
 let collapsed = false;
+let autoCollapsedRoom = null;
+let lastExpandedRoom = null;
 let openPicker = null; // { type: 'item'|'ability'|'tera'|'opp-form'|'my-form'|'move', slotIdx?: number }
 let lastClearedNotice = "";
 let panelPos = null; // { left, top } once dragged
@@ -518,6 +523,8 @@ function ensurePanel() {
     else if (action === "toggle-my-z") myZOverride = !myZOverride;
     else if (action === "toggle-opp-max") oppMaxOverride = oppMaxOverride === false ? "max" : oppMaxOverride === "max" ? "gmax" : false;
     else if (action === "toggle-my-max") myMaxOverride = myMaxOverride === false ? "max" : myMaxOverride === "max" ? "gmax" : false;
+    else if (action === "toggle-crit") critOverride = !critOverride;
+    else if (action === "toggle-crit") critOverride = !critOverride;
     else if (action === "reset-stat" && el.dataset.side && el.dataset.stat) {
       if (el.dataset.side === "my" && el.dataset.stat in myStatOverrides) myStatOverrides[el.dataset.stat] = undefined;
       else if (el.dataset.side === "opp" && el.dataset.stat in oppStatOverrides) oppStatOverrides[el.dataset.stat] = undefined;
@@ -1291,6 +1298,14 @@ function render() {
     state && hasAnyRoomNotes(activeRoomId)
       ? `<button type="button" class="ps-ba-btn" data-action="reset-notes" title="Clear pinned notes for this battle">Reset</button>`
       : "";
+  if (state && !state.ended && lastExpandedRoom !== state.roomId) {
+    collapsed = false;
+    lastExpandedRoom = state.roomId;
+  }
+  if (state?.ended && autoCollapsedRoom !== state.roomId) {
+    collapsed = true;
+    autoCollapsedRoom = state.roomId;
+  }
   const header = `<div class="ps-ba-header" title="${canCoverChat ? "Click – to minimize and show game chat" : "Drag to move"}">
     <div class="ps-ba-head-left">${renderPokeballLogo("ps-ba-stance-icon")}<span class="ps-ba-title">PS Battle Assistant</span>${badge}</div>
     <div class="ps-ba-head-right">${resetBtn}<button type="button" class="ps-ba-btn ps-ba-btn-collapse" data-action="toggle-collapse" title="${collapsed ? "Expand over chat" : "Minimize to view chat"}">${collapsed ? "+" : "–"}</button></div>
@@ -1367,6 +1382,8 @@ function render() {
           myZ: myZOverride,
           oppMax: oppMaxOverride,
           myMax: myMaxOverride,
+          oppCrit: critOverride,
+          myCrit: critOverride,
           weather: weatherOverride,
           terrain: terrainOverride,
           mySpecies: mySpeciesOverride,
@@ -1491,6 +1508,7 @@ function render() {
       <option value="Misty" ${terrainVal === "Misty" ? "selected" : ""}>Misty</option>
       <option value="Psychic" ${terrainVal === "Psychic" ? "selected" : ""}>Psychic</option>
     </select>
+    <button type="button" class="ps-ba-toggle ${critOverride ? "is-on" : ""}" data-action="toggle-crit">Crit</button>
   </div>`;
   const rollsBtn = `<button type="button" class="ps-ba-toggle ${showRolls ? "is-on" : ""}" data-action="toggle-rolls">Rolls</button>`;
   const resetStatsBtn = `<button type="button" class="ps-ba-toggle" data-action="reset-stats" ${hasAnyStatOverride ? "" : "disabled"} title="Revert all manual stat stage overrides to Auto">Auto</button>`;

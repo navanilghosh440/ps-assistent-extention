@@ -347,13 +347,13 @@ function extractRolls(damage) {
   return [];
 }
 
-function safeCalcMove(gen, attacker, defender, moveName, field, moveProbability, useZ = false) {
+function safeCalcMove(gen, attacker, defender, moveName, field, moveProbability, useZ = false, isCrit = false) {
   try {
     const rageHits = Math.max(0, Math.min(6, attacker.timesAttacked ?? 0));
     const move =
       toID(moveName) === "ragefist" && rageHits > 0
-        ? new Move(gen, moveName, { useZ, overrides: { basePower: 50 + rageHits * 50 } })
-        : new Move(gen, moveName, { useZ });
+        ? new Move(gen, moveName, { useZ, isCrit, overrides: { basePower: 50 + rageHits * 50 } })
+        : new Move(gen, moveName, { useZ, isCrit });
     if (!move.bp && move.category === "Status") {
       return {
         moveName: move.name || moveName,
@@ -556,12 +556,12 @@ export function calculateMatchups(state, myMon, prediction, topSetCount = 3, opt
     }
 
     const myMovesToOpp = myMon.moves
-      .map((m) => safeCalcMove(gen, myCalcMon, oppCalcMon, m, fieldAttacking, undefined, Boolean(opts.myZ)))
+      .map((m) => safeCalcMove(gen, myCalcMon, oppCalcMon, m, fieldAttacking, undefined, Boolean(opts.myZ), Boolean(opts.myCrit)))
       .filter(Boolean)
       .sort((a, b) => b.maxPercent - a.maxPercent);
 
     const oppMovesToMe = collectCandidateMovesForSet(pred, prediction, pinnedMoves)
-      .map((m) => safeCalcMove(gen, oppCalcMon, myCalcMon, m.name, fieldDefending, m.prob, Boolean(opts.oppZ)))
+      .map((m) => safeCalcMove(gen, oppCalcMon, myCalcMon, m.name, fieldDefending, m.prob, Boolean(opts.oppZ), Boolean(opts.oppCrit)))
       .filter(Boolean)
       .sort((a, b) => b.maxPercent - a.maxPercent);
 
