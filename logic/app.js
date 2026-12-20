@@ -136,6 +136,7 @@ let showRolls = false;
 let collapsed = false;
 let autoCollapsedRoom = null;
 let lastExpandedRoom = null;
+let tbThreatSpecies = "";
 let openPicker = null; // { type: 'item'|'ability'|'tera'|'opp-form'|'my-form'|'move', slotIdx?: number }
 let lastClearedNotice = "";
 let panelPos = null; // { left, top } once dragged
@@ -538,6 +539,12 @@ function ensurePanel() {
   });
 
   panelEl.addEventListener("change", (ev) => {
+    const tbSel = ev.target?.closest?.('[data-action="set-tb-threat"]');
+    if (tbSel) {
+      tbThreatSpecies = tbSel.value;
+      render();
+      return;
+    }
     const weatherSel = ev.target?.closest?.('[data-action="set-weather"]');
     if (weatherSel) {
       weatherOverride = weatherSel.value === "__auto__" ? undefined : weatherSel.value;
@@ -1281,6 +1288,97 @@ function renderPokeballLogo(cls = "ps-ba-stance-icon") {
 // SECTION 6: Top-Level Render Loop
 // ============================================================================
 
+function readTeambuilderContext() {
+  const chart = document.querySelector(".ps-room[id^='room-teambuilder'] .setchart");
+  if (!chart) return null;
+  const val = (sel) => chart.querySelector(sel)?.value?.trim() || "";
+  const species = val('input[name="pokemon"]');
+  if (!species) return null;
+  const formatText = document.querySelector(".ps-room[id^='room-teambuilder'] button.formatselect")?.textContent?.trim() || "gen9ou";
+  const formatId = toID(formatText) || "gen9ou";
+  const genMatch = formatId.match(/^gen(\d+)/);
+  const gen = genMatch ? Number(genMatch[1]) : 9;
+  const level = Number(val('input[name="level"]')) || 100;
+  const moves = [1, 2, 3, 4].map((i) => val(`input[name="move${i}"]`)).filter(Boolean);
+  const evs = {};
+  for (const stat of ["hp", "atk", "def", "spa", "spd", "spe"]) {
+    evs[stat] = Number(val(`input[name="${stat}"]`)) || 0;
+  }
+  const nature = val('select[name="nature"]') || "Hardy";
+  return {
+    formatId,
+    formatText,
+    gen,
+    myMon: {
+      species,
+      details: `${species}, L${level}`,
+      item: val('input[name="item"]'),
+      ability: val('input[name="ability"]'),
+      teraType: val('select[name="teratype"]') || "",
+      moves,
+      hpPercent: 100,
+      boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+      statsNeedRefresh: true,
+      evs,
+      nature,
+    },
+  };
+}
+
+function renderTeambuilderView(root, header, tb) {
+  provider.ensureFormat(tb.formatId).then(() => scheduleRender());
+  const index = provider.cache?.get?.(tb.formatId);
+  const speciesList = index?.statsBySpecies?.size
+    ? Array.from(index.statsBySpecies.keys()).slice(0, 20)
+    : index?.bySpecies?.size
+      ? Array.from(index.bySpecies.keys()).slice(0, 20)
+      : ["greattusk", "kingambit", "gholdengo", "dragapult", "landorustherian"];
+  if (!tbThreatSpecies || !speciesList.includes(toID(tbThreatSpecies))) {
+    tbThreatSpecies = speciesList[0];
+  }
+  const threatLabel = index?.bySpecies?.get(toID(tbThreatSpecies))?.[0]?.species || tbThreatSpecies;
+  const oppMon = { species: threatLabel, level: tb.myMon.details.match(/L(\d+)/)?.[1] ? Number(tb.myMon.details.match(/L(\d+)/)[1]) : 100, moves: [], hpPercent: 100, boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } };
+  const candidates = provider.getSetsForSpecies(tb.formatId, oppMon.species, oppMon.level, []);
+  const pred = predictPokemonSets(tb.gen, oppMon, candidates, null, []);
+  const fakeState = createInitialBattleState(`battle-${tb.formatId}-tb`);
+  fakeState.gen = tb.gen;
+  fakeState.formatId = tb.formatId;
+  fakeState.mySide = "p1";
+  fakeState.oppSide = "p2";
+  const calcs = calculateMatchups(fakeState, tb.myMon, pred, 1, {
+    weather: weatherOverride,
+    terrain: terrainOverride,
+    oppCrit: critOverride,
+    myCrit: critOverride,
+  });
+  const calc = calcs[0];
+  const threatOptions = speciesList
+    .map((id) => {
+      const name = index?.bySpecies?.get(id)?.[0]?.species || id;
+      return `<option value="${escapeHtml(id)}" ${toID(tbThreatSpecies) === id ? "selected" : ""}>${escapeHtml(name)}</option>`;
+    })
+    .join("");
+  const myRows = (calc?.myMovesToOpp ?? [])
+    .filter((m) => !m.isStatus)
+    .map((m) => `<tr><td>${escapeHtml(m.moveName)}</td><td>${m.minPercent.toFixed(1)}–${m.maxPercent.toFixed(1)}%</td><td>${escapeHtml(m.koShort || "—")}</td></tr>`)
+    .join("");
+  const oppRows = (calc?.oppMovesToMe ?? [])
+    .filter((m) => !m.isStatus)
+    .slice(0, 4)
+    .map((m) => `<tr><td>${escapeHtml(m.moveName)}</td><td>${m.minPercent.toFixed(1)}–${m.maxPercent.toFixed(1)}%</td><td>${escapeHtml(m.koShort || "—")}</td></tr>`)
+    .join("");
+  root.innerHTML = `${header}<div class="ps-ba-body">
+    <div class="ps-ba-stat-row">
+      <div class="ps-ba-team-label">TB</div>
+      <select class="ps-ba-stat-select" data-action="set-tb-threat" aria-label="Teambuilder threat">${threatOptions}</select>
+    </div>
+    <div class="ps-ba-muted" style="margin:6px 0 4px;">${escapeHtml(tb.myMon.species)} → ${escapeHtml(threatLabel)}</div>
+    <table class="ps-ba-table"><tbody>${myRows || '<tr><td colspan="3">Add attacking moves to see calcs</td></tr>'}</tbody></table>
+    <div class="ps-ba-muted" style="margin:6px 0 4px;">${escapeHtml(threatLabel)} → ${escapeHtml(tb.myMon.species)}</div>
+    <table class="ps-ba-table"><tbody>${oppRows || '<tr><td colspan="3">Loading format data...</td></tr>'}</tbody></table>
+  </div>`;
+}
+
 function render() {
   const root = ensurePanel();
   if (!root) return;
@@ -1311,8 +1409,17 @@ function render() {
     <div class="ps-ba-head-right">${resetBtn}<button type="button" class="ps-ba-btn ps-ba-btn-collapse" data-action="toggle-collapse" title="${collapsed ? "Expand over chat" : "Minimize to view chat"}">${collapsed ? "+" : "–"}</button></div>
   </div>`;
 
-  if (collapsed || !state) {
-    root.innerHTML = `${header}${collapsed ? "" : `<div class="ps-ba-body"><div class="ps-ba-muted">Watching for active Pokémon Showdown battle... If a battle was already open before loading/reloading the extension, refresh this tab once.</div></div>`}`;
+  if (!state) {
+    const tb = readTeambuilderContext();
+    if (tb) {
+      renderTeambuilderView(root, header, tb);
+      return;
+    }
+    root.innerHTML = `${header}<div class="ps-ba-body"><div class="ps-ba-muted">Watching for active Pokémon Showdown battle... If a battle was already open before loading/reloading the extension, refresh this tab once.</div></div>`;
+    return;
+  }
+  if (collapsed) {
+    root.innerHTML = header;
     return;
   }
 

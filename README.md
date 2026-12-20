@@ -18,10 +18,10 @@ The easiest way to run it without keeping any files on your computer is the user
 1. Install **Violentmonkey** (recommended) or **Tampermonkey** from your browser's extension store.
    *(In Chrome, open `chrome://extensions`, click **Details** on Violentmonkey/Tampermonkey, and turn on **Allow user scripts**.)*
 2. Click to install from the latest GitHub release:
-   - [Install PS Battle Assistant Userscript](https://github.com/navanilghosh440/psbattle-assistent-extention/releases/latest/download/ps-battle-assistant.user.js)
-3. Open a battle on `play.pokemonshowdown.com` (or `*.psim.us`). Updates are pulled automatically from [Releases](https://github.com/navanilghosh440/psbattle-assistent-extention/releases/latest).
+   - [Install PS Battle Assistant Userscript](https://github.com/navanilghosh440/ps_assistent_extention/releases/latest/download/ps-battle-assistant.user.js)
+3. Open a battle on `play.pokemonshowdown.com` (or `*.psim.us`). Updates are pulled automatically from [Releases](https://github.com/navanilghosh440/ps_assistent_extention/releases/latest).
 
-You can also download prebuilt `ps-battle-assistant-chrome.zip` and `ps-battle-assistant-firefox.zip` packages from the [Latest Release](https://github.com/navanilghosh440/psbattle-assistent-extention/releases/latest) page if you prefer loading the extension unpacked.
+You can also download prebuilt `ps-battle-assistant-chrome.zip` and `ps-battle-assistant-firefox.zip` packages from the [Latest Release](https://github.com/navanilghosh440/ps_assistent_extention/releases/latest) page if you prefer loading the extension unpacked.
 
 > **Tips:** Custom set server URLs and cache clearing are available in the extension popup (for unpacked installs) or in the Violentmonkey/Tampermonkey menu (**Set Custom Sets URL** / **Clear Cached Sets**). If you install or reload the extension while a battle tab is already open, refresh that tab once so it attaches cleanly.
 

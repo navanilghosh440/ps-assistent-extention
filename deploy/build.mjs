@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 const pkg = JSON.parse(await readFile(path.join(rootDir, "package.json"), "utf8"));
-const REPO_URL = "https://github.com/navanilghosh440/psbattle-assistent-extention";
+const REPO_URL = "https://github.com/navanilghosh440/ps_assistent_extention";
 const RELEASE_USERSCRIPT_URL = `${REPO_URL}/releases/latest/download/ps-battle-assistant.user.js`;
 
 const MATCHES = [
