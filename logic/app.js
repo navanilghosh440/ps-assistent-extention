@@ -1384,7 +1384,7 @@ function render() {
   if (!root) return;
   const { canCoverChat, standby } = syncPanelLayout(root);
   if (standby) {
-    root.innerHTML = `<div class="ps-ba-standby" title="PS Battle Assistant active — join or open a battle">
+    root.innerHTML = `<div class="ps-ba-standby" title="Competitive Pokémon Assistant active — join or open a battle">
       ${renderPokeballLogo("ps-ba-standby-icon")}
       <span class="ps-ba-standby-dot" aria-hidden="true"></span>
     </div>`;
@@ -1405,7 +1405,7 @@ function render() {
     autoCollapsedRoom = state.roomId;
   }
   const header = `<div class="ps-ba-header" title="${canCoverChat ? "Click – to minimize and show game chat" : "Drag to move"}">
-    <div class="ps-ba-head-left">${renderPokeballLogo("ps-ba-stance-icon")}<span class="ps-ba-title">PS Battle Assistant</span>${badge}</div>
+    <div class="ps-ba-head-left">${renderPokeballLogo("ps-ba-stance-icon")}<span class="ps-ba-title">Competitive Pokémon Assistant</span>${badge}</div>
     <div class="ps-ba-head-right">${resetBtn}<button type="button" class="ps-ba-btn ps-ba-btn-collapse" data-action="toggle-collapse" title="${collapsed ? "Expand over chat" : "Minimize to view chat"}">${collapsed ? "+" : "–"}</button></div>
   </div>`;
 
@@ -1658,7 +1658,7 @@ function render() {
     }
   </div>`;
   } catch (err) {
-    console.error("[PS Battle Assistant]", err);
+    console.error("[Competitive Pokémon Assistant]", err);
     root.innerHTML = `${header}<div class="ps-ba-body"><div class="ps-ba-notice">Render error: ${escapeHtml(err?.message || String(err))}</div></div>`;
   }
 }

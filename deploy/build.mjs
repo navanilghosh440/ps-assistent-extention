@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 const pkg = JSON.parse(await readFile(path.join(rootDir, "package.json"), "utf8"));
-const REPO_URL = "https://github.com/navanilghosh440/ps_assistent_extention";
+const REPO_URL = "https://github.com/navanilghosh440/competative-pokemon-assistent";
 const RELEASE_USERSCRIPT_URL = `${REPO_URL}/releases/latest/download/ps-battle-assistant.user.js`;
 
 const MATCHES = [
@@ -20,7 +20,7 @@ const MATCHES = [
 function createManifest(target) {
   const base = {
     manifest_version: 3,
-    name: "PS Battle Assistant",
+    name: "Competitive Pokémon Assistant",
     version: pkg.version,
     description: "Predicts opponent Pokémon Showdown sets dynamically and displays live damage calculations.",
     permissions: ["storage"],
@@ -29,7 +29,7 @@ function createManifest(target) {
       target === "firefox"
         ? { scripts: ["background.js"], type: "module" }
         : { service_worker: "background.js", type: "module" },
-    action: { default_popup: "popup.html", default_title: "PS Battle Assistant" },
+    action: { default_popup: "popup.html", default_title: "Competitive Pokémon Assistant" },
     content_scripts:
       target === "chrome"
         ? [
@@ -108,7 +108,7 @@ async function buildUserscript() {
   });
   const banner = [
     "// ==UserScript==",
-    "// @name         PS Battle Assistant",
+    "// @name         Competitive Pokémon Assistant",
     `// @namespace    ${REPO_URL}`,
     `// @version      ${userscriptVersion}`,
     "// @description  Predicts opponent Pokémon Showdown sets dynamically and calculates live damage matchups.",

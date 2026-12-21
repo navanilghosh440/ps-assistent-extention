@@ -47,7 +47,7 @@ jobs:
         run: |
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF_NAME}"
-            TITLE="PS Battle Assistant ${TAG}"
+            TITLE="Competitive Pokémon Assistant ${TAG}"
             NOTES="Release ${TAG} built from ${GITHUB_SHA::7}."
           else
             TAG="latest"
